@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head>
+    <link data-trunk rel="copy-file" href="public/sw.js"/>
+    <link data-trunk rel="copy-file" href="public/manifest.json"/>
+    <link data-trunk rel="copy-file" href="public/icon-192.png"/>
+    <link data-trunk rel="copy-file" href="public/icon-512.png"/>
+    <link rel="manifest" href="/manifest.json">
+  </head>
+  <body>
+    <h1>Chaos Wall Generator</h1>
+
+    <script>
+      navigator.serviceWorker.register("/sw.js")
+        .then(r => console.log("SW OK", r))
+        .catch(e => console.error("SW FAIL", e));
+    </script>
+  </body>
+</html>
