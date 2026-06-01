@@ -2,23 +2,9 @@
 <html>
   <head>
     
-    
-    
-    
-    <link rel="manifest" href="/manifest.json">
-  <link rel="modulepreload" href="/climbing-utils-558950265a09e9f1.js" crossorigin="anonymous" integrity="sha384-75ajgrBSdgUg9YH9AkpyIoVQYTKnyDtMwSa/97uC2AEZPxfpPLdfqGL081CLqTNx"><link rel="preload" href="/climbing-utils-558950265a09e9f1_bg.wasm" crossorigin="anonymous" integrity="sha384-HVWPXmKAhlmQECnDp+npjUhFZ6IxOn+UAcTyatt/9ot+6jq9x3lxrZNApCZ4OKyT" as="fetch" type="application/wasm"></head>
-  <body>
-    <h1>Chaos Wall Generator</h1>
-
-    <script>
-      navigator.serviceWorker.register("/sw.js")
-        .then(r => console.log("SW OK", r))
-        .catch(e => console.error("SW FAIL", e));
-    </script>
-  
 <script type="module">
-import init, * as bindings from '/climbing-utils-558950265a09e9f1.js';
-const wasm = await init({ module_or_path: '/climbing-utils-558950265a09e9f1_bg.wasm' });
+import init, * as bindings from '/climbing-utils-6bc38bed7f3201ea.js';
+const wasm = await init({ module_or_path: '/climbing-utils-6bc38bed7f3201ea_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -26,7 +12,22 @@ window.wasmBindings = bindings;
 
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
-</script><script>"use strict";
+</script>
+    
+    
+    
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Utils</title>
+  <link rel="modulepreload" href="/climbing-utils-6bc38bed7f3201ea.js" crossorigin="anonymous" integrity="sha384-jfOPeOMAc0f0QzSkU/DkmFYPz7K/JlnVvYlD8daZhr+FRfpoeCN3tz65hFOFRKDN"><link rel="preload" href="/climbing-utils-6bc38bed7f3201ea_bg.wasm" crossorigin="anonymous" integrity="sha384-OYPfRhHuEoTF0BAiXhx7/KjR4A3QFzDFIrlA2p8zFV8UB8MvoMnnKE4C6GKkEPGH" as="fetch" type="application/wasm"></head>
+  <body>
+    <script>
+      navigator.serviceWorker.register("/sw.js")
+        .then(r => console.log("SW OK", r))
+        .catch(e => console.error("SW FAIL", e));
+    </script>
+  <script>"use strict";
 
 (function () {
 

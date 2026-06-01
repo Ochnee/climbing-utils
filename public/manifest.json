@@ -1,6 +1,6 @@
 {
-  "name": "Chaos Wall Generator",
-  "short_name": "ChaosWall",
+  "name": "Climbing Utils",
+  "short_name": "ClimbUtils",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

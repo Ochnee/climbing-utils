@@ -1,4 +1,5 @@
-const CACHE_NAME = "chaos-wall-v1";
+const BUILD_VERSION = "2026-05-24-1";
+const CACHE_NAME = `chaos-wall-${BUILD_VERSION}`;
 
 const PRE_CACHE_URLS = [
   "/",
@@ -39,17 +40,35 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  const request = event.request;
+
+  if (request.mode === "navigate" || (request.method === "GET" && request.headers.get("Accept")?.includes("text/html"))
+  ) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const fetchPromise = fetch(request)
+          .then((response) => {
+            caches.open(CACHE_NAME).then((c) => c.put(request, response.clone()));
+            return response;
+          })
+          .catch(() => cached);
+        return cached || fetchPromise;
+      }),
+    );
+    return;
+}
+
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.match(event.request).then((cachedResponse) => {
-        const fetchPromise = fetch(event.request)
+      return cache.match(request).then((cachedResponse) => {
+        const fetchPromise = fetch(request)
           .then((networkResponse) => {
             if (
               networkResponse &&
               networkResponse.status === 200 &&
-              event.request.method === "GET"
+              request.method === "GET"
             ) {
-              cache.put(event.request, networkResponse.clone());
+              cache.put(request, networkResponse.clone());
             }
             return networkResponse;
           })

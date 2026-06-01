@@ -1,15 +1,16 @@
 <!doctype html>
 <html>
   <head>
+    <link data-trunk rel="rust" data-bin="climbing-utils"/>
     <link data-trunk rel="copy-file" href="public/sw.js"/>
     <link data-trunk rel="copy-file" href="public/manifest.json"/>
     <link data-trunk rel="copy-file" href="public/icon-192.png"/>
     <link data-trunk rel="copy-file" href="public/icon-512.png"/>
     <link rel="manifest" href="/manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Utils</title>
   </head>
   <body>
-    <h1>Chaos Wall Generator</h1>
-
     <script>
       navigator.serviceWorker.register("/sw.js")
         .then(r => console.log("SW OK", r))
