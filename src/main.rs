@@ -60,6 +60,7 @@ struct LayoutProps {
 #[function_component]
 fn Layout(props: &LayoutProps) -> Html {
     let menu_open = use_state(|| false);
+    let climbing_logger_open = use_state(|| true);
     let toggle_menu = {
         let menu_open = menu_open.clone();
         Callback::from(move |_| menu_open.set(!*menu_open))
@@ -67,6 +68,10 @@ fn Layout(props: &LayoutProps) -> Html {
     let close_menu = {
         let menu_open = menu_open.clone();
         Callback::from(move |_| menu_open.set(false))
+    };
+    let toggle_climbing_logger = {
+        let climbing_logger_open = climbing_logger_open.clone();
+        Callback::from(move |_| climbing_logger_open.set(!*climbing_logger_open))
     };
     let navigator = use_navigator().unwrap();
     let on_chaos_wall = {
@@ -107,6 +112,11 @@ fn Layout(props: &LayoutProps) -> Html {
                 .nav-link:hover { background: #333; color: #fff; }
                 .nav-link.active { background: #333; color: #fff; font-weight: bold; }
                 .sidebar-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 24px; color: #fff; padding: 0 12px; }
+                .nav-section { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; color: #ccc; border-radius: 6px; font-size: 0.95rem; cursor: pointer; }
+                .nav-section:hover { background: #333; }
+                .nav-arrow { font-size: 0.8rem; color: #888; }
+                .nav-sublink { display: block; padding: 8px 12px 8px 28px; color: #888; text-decoration: none; border-radius: 6px; font-size: 0.88rem; cursor: pointer; }
+                .nav-sublink:hover { background: #333; color: #fff; }
                 .chaos-wall { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 32px; padding: 20px; }
                 .chaos-wall h1 { font-size: 1.5rem; color: #fff; }
                 .generate-btn { padding: 16px 48px; font-size: 1.2rem; border: none; border-radius: 10px; background: #2a6ef5; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -134,10 +144,16 @@ fn Layout(props: &LayoutProps) -> Html {
             <div class="app-shell">
                 <nav class="sidebar" style={sidebar_style}>
                     <div class="sidebar-title">{ "Climbing Utils" }</div>
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <div class="nav-link" onclick={on_log_types.clone()}>
-                            { "Log Types" }
+                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                        <div class="nav-section" onclick={toggle_climbing_logger.clone()}>
+                            <span>{ "Climbing Logger" }</span>
+                            <span class="nav-arrow">{ if *climbing_logger_open { "▾" } else { "▸" } }</span>
                         </div>
+                        if *climbing_logger_open {
+                            <div class="nav-sublink" onclick={on_log_types.clone()}>
+                                { "Log Types" }
+                            </div>
+                        }
                         <div class="nav-link" onclick={on_chaos_wall.clone()}>
                             { "Chaos Wall Generator" }
                         </div>

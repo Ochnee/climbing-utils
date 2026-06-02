@@ -6,15 +6,44 @@
     <link data-trunk rel="copy-file" href="public/manifest.json"/>
     <link data-trunk rel="copy-file" href="public/icon-192.png"/>
     <link data-trunk rel="copy-file" href="public/icon-512.png"/>
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="manifest.json">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Climbing Utils</title>
   </head>
   <body>
     <script>
-      navigator.serviceWorker.register("/sw.js")
-        .then(r => console.log("SW OK", r))
+      let swRegistration;
+      navigator.serviceWorker.register("sw.js")
+        .then(r => {
+          swRegistration = r;
+          r.addEventListener("updatefound", () => {
+            const newSW = r.installing;
+            newSW.addEventListener("statechange", () => {
+              if (newSW.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdateBanner();
+              }
+            });
+          });
+        })
         .catch(e => console.error("SW FAIL", e));
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        window.location.reload();
+      });
+
+      function showUpdateBanner() {
+        const banner = document.createElement("div");
+        banner.id = "update-banner";
+        banner.innerHTML = 'Update available <button onclick="applyUpdate()">Refresh</button>';
+        banner.style.cssText = "position:fixed;bottom:0;left:0;right:0;padding:16px;background:#2a6ef5;color:#fff;text-align:center;font-family:sans-serif;z-index:999;";
+        document.body.appendChild(banner);
+      }
+
+      function applyUpdate() {
+        if (swRegistration && swRegistration.waiting) {
+          swRegistration.waiting.postMessage("SKIP_WAITING");
+        }
+      }
     </script>
   </body>
 </html>

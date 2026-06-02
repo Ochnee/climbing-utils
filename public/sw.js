@@ -1,16 +1,16 @@
-const BUILD_VERSION = "2026-05-24-1";
+const BUILD_VERSION = "2026-06-02-7";
 const CACHE_NAME = `chaos-wall-${BUILD_VERSION}`;
+const BASE = "";
 
 const PRE_CACHE_URLS = [
-  "/",
-  "/index.html",
-  "/manifest.json",
-  "/icon-192.png",
-  "/icon-512.png",
+  `${BASE}/`,
+  `${BASE}/index.html`,
+  `${BASE}/manifest.json`,
+  `${BASE}/icon-192.png`,
+  `${BASE}/icon-512.png`,
 ];
 
 self.addEventListener("install", (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
@@ -37,6 +37,12 @@ self.addEventListener("activate", (event) => {
     }),
   );
   return self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", (event) => {

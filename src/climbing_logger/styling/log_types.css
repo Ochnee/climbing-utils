@@ -1,0 +1,151 @@
+.log_types {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px;
+    width: 100%;
+}
+
+.log_types h1 {
+    font-size: 1.5rem;
+    color: #fff;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: #eee;
+    font-size: 0.95rem;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.search-input:focus {
+    border-color: #2a6ef5;
+}
+
+.content {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 40px;
+}
+
+.list {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+}
+
+.list > div {
+    width: 100%;
+    padding: 10px 12px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    color: #eee;
+    font-size: 0.95rem;
+}
+
+.log-type-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.delete-btn:hover {
+    color: #ff4444;
+    background: rgba(255, 68, 68, 0.1);
+}
+
+.add-widget {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #1a1a1a;
+    border-radius: 12px;
+    box-sizing: border-box;
+    align-items: center;
+}
+
+.add-widget h3 {
+    font-size: 1rem;
+    color: #ccc;
+    margin: 0;
+    text-align: center;
+}
+
+.add-widget .left {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.add-widget .left input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #111;
+    color: #eee;
+    font-size: 0.95rem;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.add-widget .left input:focus {
+    border-color: #2a6ef5;
+}
+
+.add-widget .left button {
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    background: #2a6ef5;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.add-widget .left button:hover {
+    background: #1a5ed5;
+}
+
+@media (max-width: 700px) {
+    .content {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .add-widget {
+        order: -1;
+    }
+
+    .list,
+    .add-widget {
+        width: 100%;
+        max-width: 400px;
+    }
+}

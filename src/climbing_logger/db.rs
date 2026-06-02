@@ -1,4 +1,5 @@
 use idb::*;
+use wasm_bindgen::JsValue;
 use super::models::*;
 use serde_wasm_bindgen;
 
@@ -24,6 +25,14 @@ pub async fn add_log_type(db : &Database, log_type: &LogType) -> Result<(), Erro
     let transaction = db.transaction(&["log_types"], TransactionMode::ReadWrite)?;
     let store = transaction.object_store("log_types")?;
     store.add(&serde_wasm_bindgen::to_value(log_type).unwrap(), None)?;
+    transaction.await?;
+    Ok(())
+}
+
+pub async fn delete_log_type(db: &Database, id: u32) -> Result<(), Error> {
+    let transaction = db.transaction(&["log_types"], TransactionMode::ReadWrite)?;
+    let store = transaction.object_store("log_types")?;
+    store.delete(JsValue::from(id))?;
     transaction.await?;
     Ok(())
 }
