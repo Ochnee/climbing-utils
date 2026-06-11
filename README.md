@@ -20,8 +20,7 @@ Open the printed `https://xxxx.trycloudflare.com` URL on your phone and install 
 
 | Command | What it does |
 |---|---|
-| `./build.sh` | Build for local dev (`dist/` served at `/`) |
-| `./build.sh deploy` | Build for production (`dist/` served at `/climbing-utils/`) |
+| `./build.sh` | Build (`dist/` served at `/`) |
 | `./serve-tunnel.sh` | Serves `dist/` via Cloudflare Tunnel (real HTTPS) |
 | `trunk serve` | Dev server with hot-reload (local only, no HTTPS) |
 
@@ -44,13 +43,13 @@ If you stop and restart `serve-tunnel.sh`, Cloudflare assigns a new URL. Users m
 
 ## Deploying to production
 
-The PWA is hosted at `https://andreaslb.site/climbing-utils/`.
+The PWA is hosted at `https://andreaslb.site/`.
 
 ```bash
-# Build with subfolder paths
-./build.sh deploy
+# Build
+./build.sh
 
-# Upload dist/* to the server's public_html/climbing-utils/
+# Upload dist/* to the server's public_html/
 # Via Simply.com file manager or FTP/SFTP
 ```
 
