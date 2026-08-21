@@ -1,4 +1,4 @@
-const BUILD_VERSION = "2026-06-04-7";
+const BUILD_VERSION = "2026-06-11-1";
 const CACHE_NAME = `chaos-wall-${BUILD_VERSION}`;
 const BASE = "";
 

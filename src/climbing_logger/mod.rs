@@ -1,5 +1,11 @@
 pub mod add_log_type_form;
+pub mod add_log;
 pub mod db;
 pub mod log_types;
+pub mod logs_list;
 pub mod models;
 pub mod search_log_types;
+pub mod session_log_types;
+pub mod add_log_session;
+pub mod training_blocks;
+pub mod schedule;

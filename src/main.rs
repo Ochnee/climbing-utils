@@ -6,15 +6,33 @@ use chaos_wall::ChaosWall;
 
 mod climbing_logger;
 use climbing_logger::log_types::LogTypes;
+use climbing_logger::add_log::AddLog;
+use climbing_logger::logs_list::LogsList;
+use climbing_logger::session_log_types::SessionLogTypes;
+use climbing_logger::add_log_session::AddLogSession;
+use climbing_logger::training_blocks::TrainingBlocks;
+use climbing_logger::schedule::Schedule;
 
 #[derive(Routable, Clone, PartialEq)]
-enum Route {
+pub enum Route {
     #[at("/")]
     Home,
     #[at("/chaos-wall")]
     ChaosWall,
     #[at("/log-types")]
     LogTypes,
+    #[at("/log")]
+    AddLog,
+    #[at("/logs")]
+    Logs,
+    #[at("/session-log-types")]
+    SessionLogTypes,
+    #[at("/log-session")]
+    AddLogSession,
+    #[at("/training-blocks")]
+    TrainingBlocks,
+    #[at("/schedule")]
+    Schedule,
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -42,6 +60,36 @@ fn switch_route(route: Route) -> Html {
                 <LogTypes />
             </Layout>
         },
+        Route::AddLog => html! {
+            <Layout>
+                <AddLog />
+            </Layout>
+        },
+        Route::Logs => html! {
+            <Layout>
+                <LogsList />
+            </Layout>
+        },
+        Route::SessionLogTypes => html! {
+            <Layout>
+                <SessionLogTypes />
+            </Layout>
+        },
+        Route::AddLogSession => html! {
+            <Layout>
+                <AddLogSession />
+            </Layout>
+        },
+        Route::TrainingBlocks => html! {
+            <Layout>
+                <TrainingBlocks />
+            </Layout>
+        },
+        Route::Schedule => html! {
+            <Layout>
+                <Schedule />
+            </Layout>
+        },
         Route::NotFound => html! {
             <Layout>
                 <div style="padding: 20px;">
@@ -61,6 +109,7 @@ struct LayoutProps {
 fn Layout(props: &LayoutProps) -> Html {
     let menu_open = use_state(|| false);
     let climbing_logger_open = use_state(|| true);
+    let session_logging_open = use_state(|| false);
     let toggle_menu = {
         let menu_open = menu_open.clone();
         Callback::from(move |_| menu_open.set(!*menu_open))
@@ -73,28 +122,18 @@ fn Layout(props: &LayoutProps) -> Html {
         let climbing_logger_open = climbing_logger_open.clone();
         Callback::from(move |_| climbing_logger_open.set(!*climbing_logger_open))
     };
+    let toggle_session_logging = {
+        let session_logging_open = session_logging_open.clone();
+        Callback::from(move |_| session_logging_open.set(!*session_logging_open))
+    };
     let navigator = use_navigator().unwrap();
-    let on_chaos_wall = {
-        let navigator = navigator.clone();
-        let menu_open = menu_open.clone();
-        Callback::from(move |_| {
-            menu_open.set(false);
-            navigator.push(&Route::ChaosWall);
-        })
-    };
-    let on_log_types = {
-        let navigator = navigator.clone();
-        let menu_open = menu_open.clone();
-        Callback::from(move |_| {
-            menu_open.set(false);
-            navigator.push(&Route::LogTypes);
-        })
-    };
 
-    let sidebar_style = if *menu_open {
-        "transform: translateX(0);"
-    } else {
-        "transform: translateX(-100%);"
+    let nav_to = |route: Route, menu_open: UseStateHandle<bool>| {
+        let navigator = navigator.clone();
+        Callback::from(move |_| {
+            menu_open.set(false);
+            navigator.push(&route);
+        })
     };
 
     html! {
@@ -108,7 +147,7 @@ fn Layout(props: &LayoutProps) -> Html {
                 .hamburger { display: block; padding: 12px; cursor: pointer; font-size: 1.5rem; color: #fff; background: #1a1a1a; }
                 .content-wrap { flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
                 .content-wrap main { display: flex; flex-direction: column; }
-                .nav-link { display: block; padding: 10px 12px; color: #aaa; text-decoration: none; border-radius: 6px; font-size: 0.95rem; }
+                .nav-link { display: block; padding: 10px 12px; color: #aaa; text-decoration: none; border-radius: 6px; font-size: 0.95rem; cursor: pointer; }
                 .nav-link:hover { background: #333; color: #fff; }
                 .nav-link.active { background: #333; color: #fff; font-weight: bold; }
                 .sidebar-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 24px; color: #fff; padding: 0 12px; }
@@ -117,6 +156,11 @@ fn Layout(props: &LayoutProps) -> Html {
                 .nav-arrow { font-size: 0.8rem; color: #888; }
                 .nav-sublink { display: block; padding: 8px 12px 8px 28px; color: #888; text-decoration: none; border-radius: 6px; font-size: 0.88rem; cursor: pointer; }
                 .nav-sublink:hover { background: #333; color: #fff; }
+                button { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; background: #2a6ef5; color: #fff; }
+                button:hover { background: #1a5ed5; }
+                select { padding: 10px 12px; border: 1px solid #444; border-radius: 8px; background: #1a1a1a; color: #eee; font-size: 0.95rem; outline: none; }
+                input { padding: 10px 12px; border: 1px solid #444; border-radius: 8px; background: #1a1a1a; color: #eee; font-size: 0.95rem; outline: none; }
+                input:focus { border-color: #2a6ef5; }
                 .chaos-wall { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 32px; padding: 20px; }
                 .chaos-wall h1 { font-size: 1.5rem; color: #fff; }
                 .generate-btn { padding: 16px 48px; font-size: 1.2rem; border: none; border-radius: 10px; background: #2a6ef5; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -138,11 +182,10 @@ fn Layout(props: &LayoutProps) -> Html {
 
             if *menu_open {
                 <div class="overlay" onclick={close_menu.clone()} />
-
             }
 
             <div class="app-shell">
-                <nav class="sidebar" style={sidebar_style}>
+                <nav class="sidebar" style={if *menu_open { "transform: translateX(0);" } else { "transform: translateX(-100%);" }}>
                     <div class="sidebar-title">{ "Climbing Utils" }</div>
                     <div style="display: flex; flex-direction: column; gap: 2px;">
                         <div class="nav-section" onclick={toggle_climbing_logger.clone()}>
@@ -150,11 +193,35 @@ fn Layout(props: &LayoutProps) -> Html {
                             <span class="nav-arrow">{ if *climbing_logger_open { "▾" } else { "▸" } }</span>
                         </div>
                         if *climbing_logger_open {
-                            <div class="nav-sublink" onclick={on_log_types.clone()}>
+                            <div class="nav-sublink" onclick={nav_to(Route::LogTypes, menu_open.clone())}>
                                 { "Log Types" }
                             </div>
+                            <div class="nav-sublink" onclick={nav_to(Route::AddLog, menu_open.clone())}>
+                                { "Log" }
+                            </div>
+                            <div class="nav-sublink" onclick={nav_to(Route::Logs, menu_open.clone())}>
+                                { "Logs" }
+                            </div>
+                            <div class="nav-sublink" onclick={nav_to(Route::Schedule, menu_open.clone())}>
+                                { "Schedule" }
+                            </div>
+                            <div class="nav-section" style="padding-left: 28px; font-size: 0.88rem;" onclick={toggle_session_logging.clone()}>
+                                <span>{ "Session Logging" }</span>
+                                <span class="nav-arrow">{ if *session_logging_open { "▾" } else { "▸" } }</span>
+                            </div>
+                            if *session_logging_open {
+                                <div class="nav-sublink" style="padding-left: 40px;" onclick={nav_to(Route::SessionLogTypes, menu_open.clone())}>
+                                    { "Templates" }
+                                </div>
+                                <div class="nav-sublink" style="padding-left: 40px;" onclick={nav_to(Route::AddLogSession, menu_open.clone())}>
+                                    { "Log Session" }
+                                </div>
+                                <div class="nav-sublink" style="padding-left: 40px;" onclick={nav_to(Route::TrainingBlocks, menu_open.clone())}>
+                                    { "Blocks" }
+                                </div>
+                            }
                         }
-                        <div class="nav-link" onclick={on_chaos_wall.clone()}>
+                        <div class="nav-link" onclick={nav_to(Route::ChaosWall, menu_open.clone())}>
                             { "Chaos Wall Generator" }
                         </div>
                     </div>
@@ -174,5 +241,6 @@ fn Layout(props: &LayoutProps) -> Html {
 }
 
 fn main() {
+    console_error_panic_hook::set_once();
     yew::Renderer::<App>::new().render();
 }
